@@ -7,6 +7,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
+use Spatie\Permission\Models\Role;
+
 
 class UserController extends Controller
 {
@@ -16,12 +18,7 @@ class UserController extends Controller
     public function __construct()
     {
         $this->middleware('auth');
-        $this->middleware(function ($request, $next) {
-            if (Auth::user()->role !== 'admin') {
-                abort(403, 'No tienes permiso para acceder a este recurso');
-            }
-            return $next($request);
-        });
+        $this->middleware('role:admin');
     }
 
     /**
@@ -58,13 +55,14 @@ class UserController extends Controller
             return back()->withErrors($validator->errors())->withInput();
         }
 
-        User::create([
+        $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
-            'role' => $request->role,
             'active' => $request->has('active'),
         ]);
+
+        $user->assignRole($request->role);
 
         return redirect()->route('users.index')->with('success', 'Usuario creado exitosamente');
     }
@@ -96,9 +94,10 @@ class UserController extends Controller
         $user->update([
             'name' => $request->name,
             'email' => $request->email,
-            'role' => $request->role,
             'active' => $request->has('active'),
         ]);
+
+        $user->syncRoles([$request->role]);
 
         return redirect()->route('users.index')->with('success', 'Usuario actualizado exitosamente');
     }

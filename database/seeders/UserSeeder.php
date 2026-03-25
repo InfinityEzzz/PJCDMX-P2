@@ -14,24 +14,26 @@ class UserSeeder extends Seeder
     public function run(): void
     {
         // Usuario admin
-        User::create([
+        $admin = User::create([
             'name' => 'Administrador',
             'email' => 'admin@example.com',
             'password' => Hash::make('password123'),
-            'role' => 'admin',
             'active' => true,
         ]);
+        $admin->assignRole('admin');
 
         // Usuario regular
-        User::create([
+        $user = User::create([
             'name' => 'Usuario Prueba',
             'email' => 'user@example.com',
             'password' => Hash::make('password123'),
-            'role' => 'user',
             'active' => true,
         ]);
+        $user->assignRole('user');
 
         // Más usuarios de prueba
-        User::factory(5)->create();
+        User::factory(5)->create()->each(function ($user) {
+            $user->assignRole('user');
+        });
     }
 }

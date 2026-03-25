@@ -8,6 +8,11 @@ use Illuminate\Support\Facades\Auth;
 
 class TaskController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('auth');
+        $this->middleware('permission:ver tareas')->only(['index']);
+    }
     // Mostrar listado de tareas
     public function index()
     {
@@ -15,17 +20,21 @@ class TaskController extends Controller
         return view('tasks.index', compact('tasks'));
     }
  
-    // Mostrar formulario para crear (solo admins)
+    // Mostrar formulario para crear (requiere permiso)
     public function create()
     {
-        $this->authorize('create');
+        if (!Auth::user()->can('crear tareas')) {
+            abort(403, 'No tienes el permiso requerido para crear tareas');
+        }
         return view('tasks.create');
     }
  
-    // Almacenar tarea nueva (solo admins)
+    // Almacenar tarea nueva (requiere permiso)
     public function store(Request $request)
     {
-        $this->authorize('create');
+        if (!Auth::user()->can('crear tareas')) {
+            abort(403, 'No tienes el permiso requerido para crear tareas');
+        }
         
         // Validar datos
         $request->validate([
@@ -40,17 +49,21 @@ class TaskController extends Controller
         return redirect()->route('tasks.index');
     }
  
-    // Mostrar formulario para editar tarea (solo admins)
+    // Mostrar formulario para editar tarea (requiere permiso)
     public function edit(Task $task)
     {
-        $this->authorize('update', $task);
+        if (!Auth::user()->can('editar tareas')) {
+            abort(403, 'No tienes el permiso requerido para editar tareas');
+        }
         return view('tasks.edit', compact('task'));
     }
  
-    // Actualizar tarea (solo admins)
+    // Actualizar tarea (requiere permiso)
     public function update(Request $request, Task $task)
     {
-        $this->authorize('update', $task);
+        if (!Auth::user()->can('editar tareas')) {
+            abort(403, 'No tienes el permiso requerido para editar tareas');
+        }
         
         // Validar datos
         $request->validate([
@@ -65,21 +78,13 @@ class TaskController extends Controller
         return redirect()->route('tasks.index')->with('success', 'Tarea actualizada exitosamente');
     }
  
-    // Eliminar tarea (solo admins)
+    // Eliminar tarea (requiere permiso)
     public function destroy(Task $task)
     {
-        $this->authorize('delete', $task);
+        if (!Auth::user()->can('eliminar tareas')) {
+            abort(403, 'No tienes el permiso requerido para eliminar tareas');
+        }
         $task->delete();
         return redirect()->route('tasks.index');
-    }
-
-    /**
-     * Verificar si el usuario tiene permiso
-     */
-    private function authorize($action, $task = null)
-    {
-        if (Auth::user()->role !== 'admin') {
-            abort(403, 'No tienes permiso para ' . $action . ' tareas');
-        }
     }
 }

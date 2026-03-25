@@ -29,7 +29,7 @@ class AuthController extends Controller
         }
 
         // Intentar autenticar
-        if (Auth::attempt(['email' => $request->email, 'password' => $request->password, 'active' => true])) {
+        if (Auth::attempt(['email' => $request->email, 'password' => $request->password])) {
             // Verificar que el usuario está activo
             if (Auth::user()->active) {
                 $request->session()->regenerate();
